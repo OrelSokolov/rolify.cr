@@ -107,4 +107,19 @@ jobs:
           & "$pg\createdb" -U postgres -h localhost crails_rolify_test
           if ($LASTEXITCODE -ne 0) { throw "createdb failed" }
 
+      # active_record_cr (0.1.31) links sqlite3 into every model-bearing
+      # binary. choco's sqlite ships no import library, so take sqlite3.lib
+      # (and the runtime DLL) from the preinstalled vcpkg: the Crystal
+      # compiler locates .lib files via LIB, the linked binary finds
+      # sqlite3.dll on PATH.
+      - name: Install sqlite3 for linking (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install sqlite3:x64-windows
+          $lib = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\lib"
+          $bin = "$env:VCPKG_INSTALLATION_ROOT\installed\x64-windows\bin"
+          "LIB=$lib;$env:LIB" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PATH=$bin;$env:PATH" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - run: crystal spec
