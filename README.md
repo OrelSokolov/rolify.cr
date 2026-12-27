@@ -1,4 +1,4 @@
-# rolify.cr
+# rolify.cr [![CI](https://github.com/OrelSokolov/rolify.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/rolify.cr/actions/workflows/ci.yml)
 
 A 1:1 Crystal port of **rolify 6.0.1** (ActiveRecord adapter) on top of
 `active_record.cr` — role management with HABTM roles, class/instance
@@ -78,6 +78,13 @@ forum.find_roles(:moderator, user)
 ```sh
 crystal spec
 ```
+
+Tests run against PostgreSQL; the connection is taken from
+`ROLIFY_TEST_URL` (default: the unix-socket `crails_rolify_test` database
+for local dev, tables are created by the specs themselves). CI runs the
+same suite natively on Linux, macOS and Windows, plus cross-platform
+type-checking for the six desktop targets
+(`x86_64`/`aarch64` × linux/darwin/windows-msvc).
 
 Oracle: gem 6.0.1 over SQLite in-memory (`oracle/cases.rb`), cases lifted
 from the gem's own spec suite; the Crystal spec replays them 1:1 against
